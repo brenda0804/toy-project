@@ -1,7 +1,14 @@
 "use client";
 
 import type { Key } from "react";
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { AnomalyTag, MonthPoint } from "@/types/dashboard";
 import {
   type ChartConfig,
@@ -96,9 +103,31 @@ function TooltipContent({
 interface Props {
   points: MonthPoint[];
   className?: string;
+  selectedYm?: string | null;
+  onMonthClick?: (ym: string) => void;
 }
 
-export function TimeseriesChart({ points, className }: Props) {
+export function TimeseriesChart({
+  points,
+  className,
+  selectedYm,
+  onMonthClick,
+}: Props) {
+  const selectedLabel = selectedYm
+    ? points.find((p) => p.ym === selectedYm)?.label
+    : undefined;
+
+  function handleClick(state: unknown) {
+    // recharts onClick state는 activeIndex/activeLabel을 준다(activePayload 없음)
+    const s = state as { activeLabel?: string; activeIndex?: number | string };
+    const idx =
+      typeof s?.activeIndex === "number"
+        ? s.activeIndex
+        : points.findIndex((p) => p.label === s?.activeLabel);
+    const ym = points[idx]?.ym;
+    if (ym) onMonthClick?.(ym);
+  }
+
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       {/* 범례(결정적 DOM) — 계열 구분 + 이상 표기 */}
@@ -119,8 +148,20 @@ export function TimeseriesChart({ points, className }: Props) {
       </div>
 
       <ChartContainer config={chartConfig} className="aspect-auto h-[260px] w-full">
-        <LineChart data={points} margin={{ top: 16, right: 12, left: 8, bottom: 0 }}>
+        <LineChart
+          data={points}
+          margin={{ top: 16, right: 12, left: 8, bottom: 0 }}
+          onClick={handleClick}
+          className={onMonthClick ? "cursor-pointer" : undefined}
+        >
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
+          {selectedLabel && (
+            <ReferenceLine
+              x={selectedLabel}
+              stroke="var(--muted-foreground)"
+              strokeDasharray="4 3"
+            />
+          )}
           <XAxis
             dataKey="label"
             tickLine={false}
