@@ -22,7 +22,9 @@ export async function GET() {
       airportsByMonth: aggregateAirportsByMonth(airportRows),
     };
     return NextResponse.json(payload);
-  } catch {
+  } catch (e) {
+    // 상세는 클라이언트에 흘리지 않되, 운영 디버깅을 위해 서버 로그는 남긴다
+    console.error("[dashboard] odcloud 조회 실패:", e);
     return NextResponse.json({ error: "데이터 조회 실패" }, { status: 502 });
   }
 }

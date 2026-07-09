@@ -1,5 +1,5 @@
 import { DATASETS, type DatasetKey } from "@/config/odcloud";
-import type { RawRow } from "@/lib/timeseries";
+import type { RawRow } from "@/lib/odcloud-rows";
 
 // 서버 전용: API_KEY(serviceKey)는 브라우저에 노출되면 안 된다.
 // 이 모듈은 라우트 핸들러/서버에서만 import 한다.

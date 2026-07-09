@@ -15,6 +15,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { COVERAGE } from "@/config/odcloud";
+
+// "2022-01" → "2022.01"
+const fmt = (ym: string) => ym.replace("-", ".");
+const COVERAGE_LABEL = `${fmt(COVERAGE.start)} – ${fmt(COVERAGE.end)}`;
 
 export default function Page() {
   const { data, loading, error, retry } = useDashboard();
@@ -25,7 +30,7 @@ export default function Page() {
       <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-lg font-bold">입출국 현황 대시보드</h1>
         <span className="text-xs text-muted-foreground">
-          기준 기간: 2022.01 – 2023.04 · 월별 · 국민+외국인 합산
+          기준 기간: {COVERAGE_LABEL} · 월별 · 국민+외국인 합산
         </span>
       </header>
 
@@ -52,7 +57,9 @@ export default function Page() {
             </CardContent>
           </Card>
 
+          {/* key={selectedYm}: 달 전환 시 상세 리마운트 → 더보기 등 내부 상태 리셋 */}
           <DetailPanel
+            key={selectedYm ?? "none"}
             data={data}
             selectedYm={selectedYm}
             onClose={() => setSelectedYm(null)}
