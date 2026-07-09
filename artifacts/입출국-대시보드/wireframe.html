@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireframe: 입출국 현황 대시보드</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --w-bg: #f5f5f5;
+    --w-border: #ccc;
+    --w-text: #555;
+    --w-muted: #aaa;
+    --w-fill: #eee;
+  }
+  * { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; color: var(--w-text); }
+  body { background: var(--w-bg); }
+  nav { position: sticky; top: 0; z-index: 40; background: var(--w-bg); border-bottom: 1px solid var(--w-border); }
+  nav button { cursor: pointer; font-size: 13px; }
+  nav button:hover { background: var(--w-fill); border-radius: 4px; }
+  nav button.active { font-weight: bold; border-bottom: 2px solid var(--w-text); }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .vp-toggle button { font-size: 12px; padding: 2px 8px; border: 1px solid var(--w-border); cursor: pointer; background: white; }
+  .vp-toggle button:first-child { border-radius: 4px 0 0 4px; }
+  .vp-toggle button:last-child { border-radius: 0 4px 4px 0; border-left: none; }
+  .vp-toggle button.active { background: var(--w-text); color: white; }
+  body.viewport-mobile .screen-content {
+    max-width: 375px !important; margin: 24px auto !important; border: 2px solid var(--w-border);
+    border-radius: 24px; min-height: 667px; background: white; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 32px 16px !important;
+  }
+  .screen-notes { background: #fffde7; border-left: 3px solid #ffd54f; padding: 12px 16px; margin-top: 24px; font-size: 13px; border-radius: 0 4px 4px 0; }
+  .screen-notes summary { cursor: pointer; font-weight: bold; font-size: 12px; color: #b0a050; text-transform: uppercase; letter-spacing: 0.05em; }
+  .screen-notes p { margin: 6px 0 2px; color: #777; }
+  .screen-notes ul { margin: 4px 0 0 16px; padding: 0; color: #777; }
+  .screen-notes li { margin: 2px 0; }
+
+  /* wireframe helpers (w- prefix) */
+  .w-card { border: 1px solid var(--w-border); border-radius: 8px; background: #fff; }
+  .w-bar-in { background: var(--w-text); width: 10px; border-radius: 2px 2px 0 0; }
+  .w-bar-out { background: #fff; border: 1px solid var(--w-text); width: 10px; border-radius: 2px 2px 0 0; box-sizing: border-box; }
+  .w-col { cursor: pointer; }
+  .w-col:hover .w-hoverline { opacity: 1; }
+  .w-hoverline { opacity: 0; }
+  /* 이상(급증/급감) 강조 — 색 대신 ring + 배지로 구조만 표현 */
+  .w-anom { box-shadow: 0 0 0 2px var(--w-text); border-radius: 4px; }
+  .w-badge { font-size: 9px; border: 1px solid var(--w-text); border-radius: 3px; padding: 0 3px; white-space: nowrap; background: #fff; }
+  .w-sel { outline: 3px dashed var(--w-muted); outline-offset: 2px; border-radius: 4px; }
+  .w-skel { background: linear-gradient(90deg, var(--w-fill) 25%, #f8f8f8 50%, var(--w-fill) 75%); border-radius: 4px; }
+  .w-minibar { height: 8px; background: var(--w-fill); border-radius: 2px; }
+  .w-minifill { height: 8px; background: var(--w-text); border-radius: 2px; }
+</style>
+</head>
+<body class="p-0 m-0 viewport-mobile">
+
+<nav class="flex items-center gap-3 px-6 py-2 flex-wrap">
+  <span class="text-xs" style="color:var(--w-muted)">wireframe</span>
+  <button id="nav-0" onclick="show(0)" class="px-2 py-1">랜딩(상세 닫힘)</button>
+  <button id="nav-1" onclick="show(1)" class="px-2 py-1">달 선택(상세 열림)</button>
+  <button id="nav-2" onclick="show(2)" class="px-2 py-1">로딩</button>
+  <button id="nav-3" onclick="show(3)" class="px-2 py-1">조회 실패</button>
+  <div class="vp-toggle flex ml-auto">
+    <button id="vp-desktop" onclick="setViewport('desktop')">Desktop</button>
+    <button id="vp-mobile" onclick="setViewport('mobile')" class="active">Mobile</button>
+  </div>
+</nav>
+
+<!-- ============ Screen 0: 랜딩 (상세 닫힘) ============ -->
+<div id="screen-0" class="screen" data-scenario="scenario-1, scenario-2">
+  <div class="screen-content @container max-w-6xl mx-auto p-6">
+
+    <div class="mb-1 flex items-baseline justify-between flex-wrap gap-2">
+      <h1 class="text-lg font-bold" style="color:var(--w-text)">입출국 현황 대시보드</h1>
+      <span class="text-xs" style="color:var(--w-muted)">기준 기간: 2022.01 – 2023.04 · 월별 · 국민+외국인 합산</span>
+    </div>
+    <p class="text-xs mb-4" style="color:var(--w-muted)">전월 대비 급변(급증/급감)이 감지된 달이 강조됩니다. 달을 클릭하면 국가·공항 상세가 열립니다.</p>
+
+    <!-- 범례 -->
+    <div class="flex items-center gap-4 mb-3 text-xs flex-wrap">
+      <span class="flex items-center gap-1"><span class="inline-block w-3 h-3" style="background:var(--w-text);border-radius:2px"></span> 입국</span>
+      <span class="flex items-center gap-1"><span class="inline-block w-3 h-3" style="border:1px solid var(--w-text);border-radius:2px"></span> 출국</span>
+      <span class="flex items-center gap-1"><span class="w-badge">▲ 급증</span> <span class="w-badge">▼ 급감</span> 전월 대비 임계 초과</span>
+    </div>
+
+    <!-- 시계열 차트 영역 -->
+    <div class="w-card p-4 mb-2">
+      <div class="flex items-end justify-between gap-1" style="height:220px;" id="chart-0"></div>
+      <div class="flex justify-between mt-2 text-[9px]" style="color:var(--w-muted)" id="xaxis-0"></div>
+    </div>
+    <p class="text-xs" style="color:var(--w-muted)">※ 입국·출국 두 계열은 각각 독립적으로 이상 판정됩니다. 첫 달(2022.01)은 전월이 없어 제외.</p>
+
+    <!-- 상세 미선택 안내 -->
+    <div class="w-card p-6 mt-4 text-center" style="border-style:dashed;">
+      <i data-lucide="mouse-pointer-click" class="mx-auto mb-2" style="width:20px;height:20px;color:var(--w-muted)"></i>
+      <p class="text-sm" style="color:var(--w-muted)">위 차트에서 달을 클릭하면 그 달의 국가별·공항별 상세가 여기에 열립니다.</p>
+    </div>
+
+    <div class="screen-notes">
+      <details open>
+        <summary>Notes</summary>
+        <p>대시보드 진입 직후 기본 화면. 상세는 아직 열리지 않은 상태.</p>
+        <ul>
+          <li>트리거: 대시보드 진입 → 데이터 로드 완료</li>
+          <li>인터랙션: 차트의 월(막대) 클릭 → 상세 열림(달 선택 화면) / 강조된 달에 hover → 값·전월 대비 %</li>
+          <li>전환: 임의 달 클릭 시 하단 상세 패널이 펼쳐짐</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Screen 1: 달 선택 (상세 열림) ============ -->
+<div id="screen-1" class="screen" data-scenario="scenario-3, scenario-4, scenario-5">
+  <div class="screen-content @container max-w-6xl mx-auto p-6">
+
+    <div class="mb-1 flex items-baseline justify-between flex-wrap gap-2">
+      <h1 class="text-lg font-bold" style="color:var(--w-text)">입출국 현황 대시보드</h1>
+      <span class="text-xs" style="color:var(--w-muted)">기준 기간: 2022.01 – 2023.04 · 월별</span>
+    </div>
+
+    <!-- 컴팩트 차트 (선택 달 강조 유지) -->
+    <div class="w-card p-3 mb-4">
+      <div class="flex items-end justify-between gap-1" style="height:120px;" id="chart-1"></div>
+      <div class="flex justify-between mt-2 text-[9px]" style="color:var(--w-muted)" id="xaxis-1"></div>
+    </div>
+
+    <!-- 선택 달 헤더 -->
+    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+      <div class="flex items-center gap-2">
+        <h2 class="text-base font-bold" style="color:var(--w-text)">2022년 10월 상세</h2>
+        <span class="w-badge">▲ 급증 · 입국 전월 대비 +54%</span>
+      </div>
+      <button class="text-xs px-2 py-1 w-card" onclick="show(0)"><i data-lucide="x" style="width:12px;height:12px;display:inline"></i> 상세 닫기</button>
+    </div>
+
+    <!-- 상세: 국가별(입국) | 공항별(입출국) 좌우 분할 → 모바일 스택 -->
+    <div class="grid grid-cols-1 @md:grid-cols-2 gap-4">
+
+      <!-- 국가별 (입국) -->
+      <div class="w-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold" style="color:var(--w-text)">국가별 입국자</h3>
+          <span class="w-badge">입국 기준</span>
+        </div>
+        <div id="country-list" class="flex flex-col gap-2"></div>
+        <button class="text-xs mt-3 underline" style="color:var(--w-muted)">기타 국가 더보기 ▾</button>
+      </div>
+
+      <!-- 공항별 (입국·출국) -->
+      <div class="w-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold" style="color:var(--w-text)">공항만별 입·출국</h3>
+          <span class="text-[10px]" style="color:var(--w-muted)">■ 입국 · □ 출국</span>
+        </div>
+        <div id="airport-list" class="flex flex-col gap-2"></div>
+      </div>
+
+    </div>
+
+    <div class="screen-notes">
+      <details open>
+        <summary>Notes</summary>
+        <p>차트에서 특정 달을 클릭했을 때. 국가별(입국)과 공항별(입·출국) 상세가 한 화면에 병렬로 표시된다.</p>
+        <ul>
+          <li>트리거: 랜딩 차트에서 임의 달 클릭</li>
+          <li>인터랙션: 다른 달 클릭 → 상세가 그 달로 갱신 / "기타 더보기" → 하위 국가 확장 / "상세 닫기" → 랜딩</li>
+          <li>전환: 상세가 열려도 상단 차트 유지, 선택된 달은 점선으로 구분</li>
+        </ul>
+        <p style="margin-top:8px">데이터 비대칭: 공항별은 입·출국 둘 다, 국가별은 입국만(월별 국적별 출국 API 부재).</p>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Screen 2: 로딩 ============ -->
+<div id="screen-2" class="screen" data-scenario="scenario-6">
+  <div class="screen-content @container max-w-6xl mx-auto p-6">
+    <div class="mb-4 flex items-baseline justify-between flex-wrap gap-2">
+      <h1 class="text-lg font-bold" style="color:var(--w-text)">입출국 현황 대시보드</h1>
+      <span class="text-xs" style="color:var(--w-muted)">데이터 불러오는 중…</span>
+    </div>
+    <div class="w-card p-4 mb-4">
+      <div class="flex items-end justify-between gap-1" style="height:220px;">
+        <div class="w-skel" style="width:100%;height:100%"></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 @md:grid-cols-2 gap-4">
+      <div class="w-card p-4">
+        <div class="w-skel mb-3" style="height:14px;width:40%"></div>
+        <div class="flex flex-col gap-2">
+          <div class="w-skel" style="height:12px"></div><div class="w-skel" style="height:12px;width:80%"></div>
+          <div class="w-skel" style="height:12px;width:90%"></div><div class="w-skel" style="height:12px;width:70%"></div>
+        </div>
+      </div>
+      <div class="w-card p-4">
+        <div class="w-skel mb-3" style="height:14px;width:40%"></div>
+        <div class="flex flex-col gap-2">
+          <div class="w-skel" style="height:12px"></div><div class="w-skel" style="height:12px;width:85%"></div>
+          <div class="w-skel" style="height:12px;width:75%"></div><div class="w-skel" style="height:12px;width:60%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="screen-notes"><details open><summary>Notes</summary>
+      <p>데이터 도착 전 상태. 차트·상세 자리에 스켈레톤.</p>
+      <ul><li>트리거: 진입 직후 API 응답 대기</li><li>전환: 응답 성공 → 랜딩 / 실패 → 조회 실패 화면</li></ul>
+    </details></div>
+  </div>
+</div>
+
+<!-- ============ Screen 3: 조회 실패 ============ -->
+<div id="screen-3" class="screen" data-scenario="scenario-6">
+  <div class="screen-content @container max-w-6xl mx-auto p-6">
+    <div class="mb-4 flex items-baseline justify-between flex-wrap gap-2">
+      <h1 class="text-lg font-bold" style="color:var(--w-text)">입출국 현황 대시보드</h1>
+    </div>
+    <div class="w-card p-10 text-center" style="border-style:dashed;">
+      <i data-lucide="cloud-alert" class="mx-auto mb-3" style="width:28px;height:28px;color:var(--w-muted)"></i>
+      <p class="text-sm mb-1" style="color:var(--w-text)">데이터를 불러오지 못했습니다.</p>
+      <p class="text-xs mb-4" style="color:var(--w-muted)">잠시 후 다시 시도해 주세요.</p>
+      <button class="text-sm px-4 py-2 w-card" style="background:var(--w-fill)"><i data-lucide="refresh-cw" style="width:13px;height:13px;display:inline"></i> 다시 시도</button>
+    </div>
+    <div class="w-card p-4 mt-4">
+      <p class="text-xs" style="color:var(--w-muted)">부분 실패 예시: 상세 중 하나만 비어 있으면 그 영역에만 "데이터 없음" 표시 (전체 화면은 유지).</p>
+    </div>
+    <div class="screen-notes"><details open><summary>Notes</summary>
+      <p>조회 실패 상태.</p>
+      <ul><li>트리거: API 조회 실패</li><li>인터랙션: "다시 시도" → 재요청(로딩으로)</li><li>전환: 성공 시 랜딩</li></ul>
+    </details></div>
+  </div>
+</div>
+
+<script>
+var currentScreen = 0;
+var screenIds = [];
+
+// 대표 데이터 (2022.01–2023.04, 리오프닝 상승추세) — [월, 입국, 출국, 이상태그]
+var months = [
+  ['22.01',20,18,null],['22.02',24,22,null],['22.03',30,27,null],['22.04',38,35,null],
+  ['22.05',46,42,null],['22.06',72,50,'up'],['22.07',68,64,null],['22.08',74,70,null],
+  ['22.09',80,76,null],['22.10',124,90,'up'],['22.11',110,104,null],['22.12',116,110,null],
+  ['23.01',130,124,null],['23.02',140,132,null],['23.03',60,126,'down'],['23.04',150,140,null]
+];
+var SEL_INDEX = 9; // 2022.10 선택 예시
+
+function renderChart(containerId, axisId, compact, selIndex) {
+  var c = document.getElementById(containerId); if (!c) return;
+  var ax = document.getElementById(axisId);
+  var maxV = 160; var h = compact ? 108 : 200;
+  c.innerHTML = ''; if (ax) ax.innerHTML = '';
+  months.forEach(function(m, i){
+    var wrap = document.createElement('div');
+    wrap.className = 'w-col flex flex-col items-center justify-end gap-1 flex-1' + (selIndex===i?' w-sel':'');
+    wrap.style.height = '100%';
+    wrap.onclick = function(){ show(1); };
+    var badge = '';
+    if (m[3]==='up') badge = '<div class="w-badge">▲</div>';
+    if (m[3]==='down') badge = '<div class="w-badge">▼</div>';
+    var barGroup = document.createElement('div');
+    barGroup.className = 'flex items-end gap-[2px]' + (m[3]?' w-anom':'') ;
+    barGroup.style.padding = m[3] ? '2px' : '0';
+    barGroup.innerHTML =
+      '<div class="w-bar-in" style="height:'+(m[1]/maxV*h)+'px"></div>' +
+      '<div class="w-bar-out" style="height:'+(m[2]/maxV*h)+'px"></div>';
+    wrap.innerHTML = badge;
+    wrap.appendChild(barGroup);
+    c.appendChild(wrap);
+    if (ax) { var t=document.createElement('span'); t.className='flex-1 text-center'; t.textContent=m[0]; ax.appendChild(t); }
+  });
+}
+
+var countries = [['미국',20123],['필리핀',9478],['일본',8800],['중국',7650],['베트남',6900],['태국',5400],['대만',3200],['캐나다',2600],['호주',2100],['인도',1800]];
+function renderCountries(){
+  var el=document.getElementById('country-list'); if(!el) return; el.innerHTML='';
+  var max=countries[0][1];
+  countries.forEach(function(c,i){
+    var row=document.createElement('div'); row.className='flex items-center gap-2';
+    row.innerHTML='<span class="text-xs" style="width:16px;color:var(--w-muted)">'+(i+1)+'</span>'+
+      '<span class="text-xs" style="width:56px;color:var(--w-text)">'+c[0]+'</span>'+
+      '<div class="flex-1 w-minibar"><div class="w-minifill" style="width:'+(c[1]/max*100)+'%"></div></div>'+
+      '<span class="text-xs tabular-nums" style="width:56px;text-align:right;color:var(--w-text)">'+c[1].toLocaleString()+'</span>';
+    el.appendChild(row);
+  });
+}
+
+var airports=[['인천공항',112621,98400],['김해공항',18200,16800],['김포공항',9400,8900],['제주공항',4100,3900],['대구공항',2200,2000],['부산항',3281,3100],['인천항',2600,2500]];
+function renderAirports(){
+  var el=document.getElementById('airport-list'); if(!el) return; el.innerHTML='';
+  var max=airports[0][1]+airports[0][2];
+  airports.forEach(function(a){
+    var row=document.createElement('div'); row.className='flex flex-col gap-1';
+    row.innerHTML='<div class="flex items-center justify-between text-xs"><span style="color:var(--w-text)">'+a[0]+'</span>'+
+      '<span class="tabular-nums" style="color:var(--w-muted)">입 '+a[1].toLocaleString()+' · 출 '+a[2].toLocaleString()+'</span></div>'+
+      '<div class="flex gap-[2px] items-center">'+
+        '<div class="w-minifill" style="height:8px;width:'+(a[1]/max*100)+'%"></div>'+
+        '<div class="w-minibar" style="height:8px;border:1px solid var(--w-text);background:#fff;width:'+(a[2]/max*100)+'%"></div>'+
+      '</div>';
+    el.appendChild(row);
+  });
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('nav button[id^="nav-"]').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('nav-' + id).classList.add('active');
+  currentScreen = screenIds.indexOf(id);
+  if (id===0) renderChart('chart-0','xaxis-0',false,null);
+  if (id===1) { renderChart('chart-1','xaxis-1',true,SEL_INDEX); renderCountries(); renderAirports(); }
+  lucide.createIcons();
+}
+
+function setViewport(mode) {
+  document.body.classList.remove('viewport-mobile', 'viewport-desktop');
+  document.body.classList.add('viewport-' + mode);
+  document.querySelectorAll('.vp-toggle button').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('vp-' + mode).classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('nav button[id^="nav-"]').forEach(function(b) { screenIds.push(parseInt(b.id.replace('nav-', ''))); });
+  var first = document.querySelector('nav button[id^="nav-"]');
+  if (first) first.click();
+  lucide.createIcons();
+});
+</script>
+</body>
+</html>
