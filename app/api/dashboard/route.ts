@@ -3,7 +3,7 @@ import { fetchDataset } from "@/services/odcloud";
 import { aggregateTimeseries, detectAnomalies } from "@/lib/timeseries";
 import { aggregateCountriesByMonth } from "@/lib/aggregate-country";
 import { aggregateAirportsByMonth } from "@/lib/aggregate-airport";
-import { COVERAGE } from "@/config/odcloud";
+import { COVERAGE_START } from "@/config/odcloud";
 import type { DashboardData } from "@/types/dashboard";
 
 /** 대시보드 단일 payload (3종 데이터셋을 병렬 조회해 조립) */
@@ -15,9 +15,15 @@ export async function GET() {
       fetchDataset("airport"),
     ]);
 
+    const timeseries = detectAnomalies(aggregateTimeseries(tsRows));
+    // 커버리지는 실제 데이터 범위를 따른다(상한 고정 없음)
+    const coverage = timeseries.length
+      ? { start: timeseries[0].ym, end: timeseries[timeseries.length - 1].ym }
+      : { start: COVERAGE_START, end: COVERAGE_START };
+
     const payload: DashboardData = {
-      coverage: COVERAGE,
-      timeseries: detectAnomalies(aggregateTimeseries(tsRows)),
+      coverage,
+      timeseries,
       countriesByMonth: aggregateCountriesByMonth(countryRows),
       airportsByMonth: aggregateAirportsByMonth(airportRows),
     };

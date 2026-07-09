@@ -1,6 +1,6 @@
 import type { AnomalyTag, MonthPoint } from "@/types/dashboard";
 import { ANOMALY_THRESHOLD } from "@/config/odcloud";
-import { type RawRow, inCoverage, toNum, toYm } from "@/lib/odcloud-rows";
+import { type RawRow, inCoverage, pick, toNum, toYm } from "@/lib/odcloud-rows";
 
 export type { RawRow };
 
@@ -16,8 +16,8 @@ export function aggregateTimeseries(rows: RawRow[]): MonthPoint[] {
     const ym = toYm(r["년"], r["월"]);
     if (!inCoverage(ym)) continue;
 
-    const dir = String(r["출입국 구분"] ?? "").trim();
-    const val = toNum(r["출입국자 수"]);
+    const dir = String(pick(r, "출입국 구분") ?? "").trim();
+    const val = toNum(pick(r, "출입국자 수"));
     const cur = acc.get(ym) ?? { inbound: 0, outbound: 0 };
     if (dir.includes("입국")) cur.inbound += val;
     else if (dir.includes("출국")) cur.outbound += val;

@@ -1,5 +1,5 @@
 import type { AirportEntry } from "@/types/dashboard";
-import { type RawRow, inCoverage, toNum, toYm } from "@/lib/odcloud-rows";
+import { type RawRow, inCoverage, pick, toNum, toYm } from "@/lib/odcloud-rows";
 
 /**
  * 15099993(월별 공항만별 출입국자) 원천 → 월별 공항 목록.
@@ -18,11 +18,11 @@ export function aggregateAirportsByMonth(
   for (const r of rows) {
     const ym = toYm(r["년"], r["월"]);
     if (!inCoverage(ym)) continue;
-    const airport = String(r["공항만"] ?? "").trim();
+    const airport = String(pick(r, "공항만") ?? "").trim();
     if (!airport) continue;
 
-    const dir = String(r["입국출국"] ?? "").trim();
-    const val = toNum(r["출입국자수"]);
+    const dir = String(pick(r, "입국출국") ?? "").trim();
+    const val = toNum(pick(r, "출입국자수"));
     const m = byMonth.get(ym) ?? new Map<string, { inbound: number; outbound: number }>();
     const cur = m.get(airport) ?? { inbound: 0, outbound: 0 };
     if (dir.includes("입국")) cur.inbound += val;

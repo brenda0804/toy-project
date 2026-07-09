@@ -21,8 +21,8 @@ const rows = [
   // 김해공항: 입국 20, 출국 15 (합계가 인천보다 작음 → 뒤로 정렬)
   row(2022, 10, "김해공항", "입국", 20),
   row(2022, 10, "김해공항", "출국", 15),
-  // 커버리지 밖
-  row(2023, 5, "인천공항", "입국", 999),
+  // 커버리지(시작월 2022-01) 밖
+  row(2021, 12, "인천공항", "입국", 999),
 ];
 
 describe("aggregateAirportsByMonth", () => {
@@ -34,7 +34,7 @@ describe("aggregateAirportsByMonth", () => {
   });
 
   it("커버리지 밖 월은 제외한다", () => {
-    expect(aggregateAirportsByMonth(rows)["2023-05"]).toBeUndefined();
+    expect(aggregateAirportsByMonth(rows)["2021-12"]).toBeUndefined();
   });
 });
 

@@ -1,4 +1,4 @@
-import { COVERAGE } from "@/config/odcloud";
+import { COVERAGE_START } from "@/config/odcloud";
 
 /** odcloud 원천 행 (필드명이 데이터셋마다 조금씩 달라 느슨하게 받는다) */
 export type RawRow = Record<string, unknown>;
@@ -17,6 +17,17 @@ export function toYm(년: unknown, 월: unknown): string {
   return `${y}-${m}`;
 }
 
+/** 데이터 시작월 이후만 통과(상한 없음 — 최신 데이터를 모두 표시) */
+/** 데이터 시작월 이후만 통과(상한 없음 — 최신 데이터를 모두 표시) */
 export function inCoverage(ym: string): boolean {
-  return ym >= COVERAGE.start && ym <= COVERAGE.end;
+  return ym >= COVERAGE_START;
+}
+
+/**
+ * 필드값을 읽되 공백 유무를 모두 허용한다.
+ * odcloud uddi 버전에 따라 "출입국 구분"(옛) / "출입국구분"(신)처럼 공백이 달라짐.
+ */
+export function pick(row: RawRow, name: string): unknown {
+  if (name in row) return row[name];
+  return row[name.replace(/\s/g, "")];
 }

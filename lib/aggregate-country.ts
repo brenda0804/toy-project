@@ -1,5 +1,5 @@
 import type { CountryEntry } from "@/types/dashboard";
-import { type RawRow, inCoverage, toNum, toYm } from "@/lib/odcloud-rows";
+import { type RawRow, inCoverage, pick, toNum, toYm } from "@/lib/odcloud-rows";
 
 /**
  * 15099989(월별 국적별 외국인 입국자) 원천 → 월별 국가 목록.
@@ -14,11 +14,11 @@ export function aggregateCountriesByMonth(
   for (const r of rows) {
     const ym = toYm(r["년"], r["월"]);
     if (!inCoverage(ym)) continue;
-    const country = String(r["국적지역"] ?? "").trim();
+    const country = String(pick(r, "국적지역") ?? "").trim();
     if (!country) continue;
 
     const m = byMonth.get(ym) ?? new Map<string, number>();
-    m.set(country, (m.get(country) ?? 0) + toNum(r["입국자수"]));
+    m.set(country, (m.get(country) ?? 0) + toNum(pick(r, "입국자수")));
     byMonth.set(ym, m);
   }
 

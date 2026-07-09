@@ -11,7 +11,7 @@ const rows = [
   row(2022, 10, "미국", 123), // 같은 달·국가 → 합산
   row(2022, 10, "중국", 15000),
   row(2022, 11, "베트남", 5000),
-  row(2023, 5, "미국", 99999), // 커버리지 밖 → 제외
+  row(2021, 12, "미국", 99999), // 커버리지(시작월 2022-01) 밖 → 제외
 ];
 
 describe("aggregateCountriesByMonth", () => {
@@ -24,7 +24,7 @@ describe("aggregateCountriesByMonth", () => {
 
   it("커버리지 밖 월은 제외한다", () => {
     const byMonth = aggregateCountriesByMonth(rows);
-    expect(byMonth["2023-05"]).toBeUndefined();
+    expect(byMonth["2021-12"]).toBeUndefined();
     expect(Object.keys(byMonth).sort()).toEqual(["2022-10", "2022-11"]);
   });
 });

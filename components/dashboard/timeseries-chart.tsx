@@ -167,7 +167,8 @@ export function TimeseriesChart({
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            interval={0}
+            // 월 수가 많으면 라벨을 솎아 ~14개만 표시
+            interval={Math.max(0, Math.ceil(points.length / 14) - 1)}
             fontSize={10}
           />
           <YAxis

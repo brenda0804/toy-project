@@ -31,16 +31,16 @@ const rows = [
   // 2022-03: 입국 90(-30.7% → down), 출국 100(+5.3% → 정상)
   row(2022, 3, "입국", 90),
   row(2022, 3, "출국", 100),
-  // 커버리지 밖 — 제외되어야 함
-  row(2023, 5, "입국", 999),
-  row(2023, 5, "출국", 999),
+  // 커버리지(시작월 2022-01) 밖 — 제외되어야 함
+  row(2021, 12, "입국", 999),
+  row(2021, 12, "출국", 999),
 ];
 
 describe("aggregateTimeseries", () => {
   it("커버리지 밖 월은 제외하고 월별로 집계한다", () => {
     const pts = aggregateTimeseries(rows);
     expect(pts.map((p) => p.ym)).toEqual(["2022-01", "2022-02", "2022-03"]);
-    expect(pts.some((p) => p.ym === "2023-05")).toBe(false);
+    expect(pts.some((p) => p.ym === "2021-12")).toBe(false);
   });
 
   it("국민+외국인, 승객+승무원을 방향별로 합산한다", () => {
@@ -48,6 +48,17 @@ describe("aggregateTimeseries", () => {
     expect(jan.inbound).toBe(100); // 60 + 40
     expect(jan.outbound).toBe(90);
     expect(jan.label).toBe("22.01");
+  });
+
+  it("공백 없는 필드명(신 uddi)도 동일하게 집계한다", () => {
+    // 최신 uddi는 "출입국구분"/"출입국자수"처럼 공백이 없다
+    const despaced = [
+      { 년: 2022, 월: 1, 출입국구분: "입국", 출입국자수: 70 },
+      { 년: 2022, 월: 1, 출입국구분: "출국", 출입국자수: 55 },
+    ];
+    const [jan] = aggregateTimeseries(despaced);
+    expect(jan.inbound).toBe(70);
+    expect(jan.outbound).toBe(55);
   });
 });
 
