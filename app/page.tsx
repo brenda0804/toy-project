@@ -3,13 +3,16 @@
 import { useDashboard } from "@/hooks/use-dashboard";
 import { TimeseriesChart } from "@/components/dashboard/timeseries-chart";
 import {
+  DashboardError,
+  DashboardSkeleton,
+} from "@/components/dashboard/dashboard-states";
+import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 
 export default function Page() {
   const { data, loading, error, retry } = useDashboard();
@@ -23,18 +26,9 @@ export default function Page() {
         </span>
       </header>
 
-      {loading && (
-        <p className="text-sm text-muted-foreground">데이터 불러오는 중…</p>
-      )}
+      {loading && <DashboardSkeleton />}
 
-      {error && !loading && (
-        <div className="flex items-center gap-3 text-sm">
-          <span>데이터를 불러오지 못했습니다.</span>
-          <Button size="sm" variant="outline" onClick={retry}>
-            다시 시도
-          </Button>
-        </div>
-      )}
+      {error && !loading && <DashboardError onRetry={retry} />}
 
       {data && !loading && !error && (
         <Card>
